@@ -63,7 +63,12 @@ def main():
     found = False
     try:
         for result in candidates(args.language):
-            print(result, flush=True)
+            try:
+                print(result, flush=True)
+            except UnicodeEncodeError:
+                # Redirected output on Windows may not support the arrow or issue title.
+                encoding = sys.stdout.encoding
+                print(result.encode(encoding, 'backslashreplace').decode(encoding), flush=True)
             found = True
     except HTTPError as error:
         if error.code in (403, 429):
